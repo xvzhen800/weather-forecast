@@ -1,0 +1,37 @@
+name: Discordへ毎日の天気予報を通知
+
+on:
+  schedule:
+    # GitHub ActionsのcronはUTC。21:00 UTC = 翌日06:00 JST。
+    - cron: "0 21 * * *"
+  workflow_dispatch:
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: リポジトリを取得
+        uses: actions/checkout@v4
+
+      - name: Pythonを準備
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 依存パッケージをインストール
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+
+      - name: テスト
+        run: python -m unittest discover -s tests -v
+
+      - name: 天気予報を通知
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          JMA_OFFICE_CODE: ${{ vars.JMA_OFFICE_CODE || '130000' }}
+          JMA_AREA_CODE: ${{ vars.JMA_AREA_CODE }}
+          JMA_TEMP_AREA_CODE: ${{ vars.JMA_TEMP_AREA_CODE }}
+          FORECAST_DAYS: ${{ vars.FORECAST_DAYS || '2' }}
+        run: python weather_bot.py
