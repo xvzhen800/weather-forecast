@@ -2,8 +2,8 @@ name: Discordへ毎日の天気予報を通知
 
 on:
   schedule:
-    # GitHub ActionsのcronはUTC。21:00 UTC = 翌日06:00 JST。
-    - cron: "0 21 * * *"
+    - cron: "55 5 * * *"
+      timezone: "Asia/Tokyo"
   workflow_dispatch:
 
 jobs:
